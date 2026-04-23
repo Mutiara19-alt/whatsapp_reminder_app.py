@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sistem Pengingat Uji Kendaraan - Dishub</title>
+
+  <!-- Bootstrap + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    /* =========================
+       THEME & LAYOUT VARIABLES
+       ========================= */
+    :root{
+      --brand-blue-1: #0B41D4;
+      --brand-blue-2: #00C6FF; /* cyan for gradient */
+      --brand-green: #1DB954;
+      --brand-red: #E74C3C;
+      --brand-yellow: #F1C40F;
+      --muted: #6C757D;
+      --card-shadow: 0 12px 30px rgba(11,65,212,0.06);
+      --glass: rgba(255,255,255,0.98);
+      --btn-gradient: linear-gradient(135deg, var(--brand-blue-1) 0%, var(--brand-blue-2) 100%);
+      --btn-height: 44px;
+    }
+
+    html,body { height:100%; }
+    body {
+      margin:0;
+      padding:28px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(120deg,#f8fafc 0%,#e9f4ff 60%,#f1f6f9 100%);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .container { max-width:1200px; margin:0 auto; }
+
+    /* ===== Header ===== */
+    .header-wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .header-left { display:flex; flex-direction:column; gap:4px; }
+    .header-left h1 { font-size:26px; margin:0; font-weight:800; color:#08203f; display:flex; align-items:center; gap:10px; }
+    .header-sub { font-size:13px; color:var(--muted); }
+
+    /* ===== Unified primary button style (used by Save + Refresh) ===== */
+    .btn-primary-custom {
+      height: var(--btn-height);
+      min-width:140px;
+      padding:0 18px;
+      border-radius:12px;
+      border: none;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      justify-content:center;
+      font-weight:700;
+      color:#ffffff;
+      background: var(--btn-gradient);
+      box-shadow: 0 8px 24px rgba(11,65,212,0.10);
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 38px rgba(11,65,212,0.14);
+      filter: brightness(0.98);
+    }
+    /* Icon sizing inside primary buttons */
+    .btn-primary-custom .bi { font-size:18px; }
+
+    /* Modern button base style (matching dashboard.html) */
+    .btn-modern {
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn-modern:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-refresh {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border: none;
+      color: white;
+    }
+
+    /* Secondary / other action buttons */
+    .btn-play {
+      height: var(--btn-height);
+      min-width:200px;
+      padding:0 16px;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+      color:#fff;
+      background: var(--brand-green);
+      border: none;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn-play:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(29, 185, 84, 0.4);
+    }
+    .btn-delete {
+      height: var(--btn-height);
+      padding:0 14px;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+      color:var(--brand-red);
+      background:#fff;
+      border:2px solid rgba(231,76,60,0.10);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn-delete:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(231, 76, 60, 0.2);
+    }
+    .btn-reset {
+      height: var(--btn-height);
+      padding:0 14px;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+      color:#a16207;
+      background:#fff8f0;
+      border:2px solid #f5dfc5;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn-reset:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(241, 196, 15, 0.3);
+    }
+    .btn-logout {
+      height: var(--btn-height);
+      padding:0 14px;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+      color:var(--muted);
+      background:#fff;
+      border:1px solid #eef2f6;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn-logout:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(108, 117, 125, 0.2);
+    }
+
+    /* ===== Cards & form ===== */
+    .card-surface { background:var(--glass); border-radius:14px; box-shadow:var(--card-shadow); padding:22px; margin-bottom:20px; }
+    .form-control { border-radius:10px; border:1px solid #e6eef9; padding:10px; }
+    .invalid-feedback { display:none; font-size:.9rem; color:#dc3545; margin-top:6px; }
+    .form-control.is-invalid { border-color:#dc3545; background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e"); background-repeat:no-repeat; background-position:right calc(.375em + .1875rem) center; background-size:calc(.75em + .375rem) calc(.75em + .375rem); }
+
+    /* ===== Status pills ===== */
+    .status-list { background:#fff; border-radius:12px; padding:12px; box-shadow:var(--card-shadow); margin-bottom:18px; }
+    .status-pill { display:inline-block; margin-right:8px; padding:8px 14px; border-radius:999px; font-weight:700; font-size:.86rem; color:#2563eb; background:#f3f6fa; border:1px solid transparent; cursor:pointer; transition: all .12s ease; }
+    .status-pill.active { background:#f3f6fa; color:#2563eb; border:2px solid #2563eb; box-shadow:0 8px 20px rgba(37,99,235,0.12); transform:translateY(-2px); }
+
+    /* Status pill colors matching badge logic */
+    .status-pill-danger { background:#fff0f1; color:#be123c; }
+    .status-pill-warning { background:#fff8e8; color:#a16207; }
+    .status-pill-success { background:#e6f8ef; color:#0f9d58; }
+    .status-pill-secondary { background:#f0f4f8; color:#475569; }
+
+    .status-pill-danger.active { background:#fff0f1; color:#be123c; border:2px solid #be123c; box-shadow:0 6px 18px rgba(190,18,60,0.12); transform:translateY(-2px); }
+    .status-pill-warning.active { background:#fff8e8; color:#a16207; border:2px solid #a16207; box-shadow:0 6px 18px rgba(161,98,7,0.12); transform:translateY(-2px); }
+    .status-pill-success.active { background:#e6f8ef; color:#0f9d58; border:2px solid #0f9d58; box-shadow:0 6px 18px rgba(15,157,88,0.12); transform:translateY(-2px); }
+    .status-pill-secondary.active { background:#f0f4f8; color:#475569; border:2px solid #475569; box-shadow:0 6px 18px rgba(71,85,105,0.12); transform:translateY(-2px); }
+
+    /* ===== Table styling ===== */
+    .table-card { border-radius:14px; overflow:hidden; background:#fff; box-shadow:var(--card-shadow); margin-bottom:14px; }
+    .table thead th { background: linear-gradient(90deg,#b3c6ff,#81ecec); border-bottom:none; color:#04243a; font-weight:700; }
+    .badge-status { font-weight:700; padding:6px 10px; border-radius:999px; font-size:.85rem; display:inline-block; }
+    .badge-success { background:#e6f8ef; color:#0f9d58; }
+    .badge-warning { background:#fff8e8; color:#a16207; }
+    .badge-danger { background:#fff0f1; color:#be123c; }
+    .badge-secondary { background:#f0f4f8; color:#475569; }
+
+    /* Footer action row */
+    .dashed-top { border-top:1px solid #eef2f6; padding-top:14px; }
+    .flex-fill { flex:1; }
+
+    /* Micro responsive tweaks */
+    @media(max-width:900px){
+      .header-wrap { flex-direction:column; align-items:flex-start; gap:12px; }
+      .header-wrap .d-flex { width:100%; flex-wrap:wrap; }
+      .btn-primary-custom { width:100%; min-width:0; justify-content:center; }
+      .btn-modern { flex:1; min-width:120px; }
+    }
+    @media(max-width:576px){
+      .header-wrap .d-flex { flex-direction:column; }
+      .btn-modern { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header-wrap">
+      <div class="header-left">
+        <h1><i class="bi bi-calendar2-check-fill" style="color:var(--brand-blue-1); font-size:28px;"></i> Sistem Pengingat Uji Kendaraan</h1>
+        <div class="header-sub">Dinas Perhubungan - Monitoring & Management</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button id="btnRefreshTop" class="btn btn-modern btn-refresh">
+          <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- FORM (card) -->
+    <div class="card-surface">
+      <h5 class="mb-3"><i class="bi bi-plus-circle" style="color:var(--brand-blue-1)"></i> Tambah Reminder Baru</h5>
+
+      <form id="reminderForm" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nama Pemilik <span style="font-size:12px; color:var(--muted)">(Sesuai STNK/KTP)</span></label>
+            <input type="text" id="nameInput" name="name" class="form-control" required placeholder="Nama sesuai STNK/KTP">
+            <div class="invalid-feedback">Nama pemilik harus diisi</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Nomor Kendaraan</label>
+            <input type="text" id="vehicleNumberInput" name="vehicle_number" class="form-control" required placeholder="AB 1234 CD">
+            <div class="invalid-feedback">Nomor kendaraan harus diisi</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">No Uji</label>
+            <input type="text" id="noUjiInput" name="no_uji" class="form-control" required placeholder="SLO 6798/...">
+            <div class="invalid-feedback">Nomor uji harus diisi</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Jenis Kendaraan</label>
+            <select id="jenisKendaraanInput" name="jenis_kendaraan" class="form-control" required>
+              <option value="">Pilih Jenis Kendaraan</option>
+              <option value="Truck">Truck</option>
+              <option value="Pickup">Pickup</option>
+              <option value="Mobil barang">Mobil barang</option>
+              <option value="Tronton">Tronton</option>
+            </select>
+            <div class="invalid-feedback">Jenis kendaraan harus dipilih</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Tanggal Uji</label>
+            <input type="date" id="testDateInput" name="test_date" class="form-control" required>
+            <div class="invalid-feedback">Tanggal uji harus diisi</div>
+          </div>
+
+           <div class="col-md-6">
+            <label class="form-label">No. WhatsApp</label>
+            <div class="input-group has-validation">
+              <input type="text" class="form-control" id="phoneInput" name="phone" placeholder="812xxxxxx" pattern="^[0-9]{9,13}$" required>
+              <div class="invalid-feedback" id="phoneFeedback">Nomor WhatsApp harus diisi</div>
+            </div>
+            <small style="color:var(--muted);">Format: 812xxxxxxx (tanpa awalan 0)</small>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button id="submitBtn" type="submit" class="btn btn-success btn-modern">
+            <i class="bi bi-save me-2"></i>
+            <span id="submitText">Simpan Reminder</span>
+            <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Status pills -->
+    <div class="status-list">
+      <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Filter Status</div>
+      <div id="statusPills"></div>
+    </div>
+
+    <!-- Table card -->
+    <div class="table-card">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="mb-0">Daftar Reminder</h5>
+          <small style="color:var(--muted)">Data pengingat uji kendaraan</small>
+        </div>
+      </div>
+
+      <div id="tableLoading" class="text-center my-4 d-none">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Memuat data...</p>
+      </div>
+
+      <div class="p-3 table-responsive">
+        <table id="reminderTable" class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>No. Kendaraan</th>
+              <th>No Uji</th>
+              <th>Jenis Kendaraan</th>
+              <th>Tanggal Uji</th>
+              <th>No. WA</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div id="emptyTableMessage" class="text-center my-4 d-none">
+          <p class="text-muted">Tidak ada data pengingat untuk ditampilkan.</p>
+        </div>
+      </div>
+
+      <div class="p-3 dashed-top d-flex gap-2 flex-wrap align-items-center">
+        <div class="flex-fill muted-small">Tip: Klik pill status untuk memfilter, tekan Refresh untuk ambil data terbaru.</div>
+        <div style="min-width:420px; display:flex; gap:12px;">
+          <button id="runNowBtn" class="btn-play">
+            <i class="bi bi-play-fill"></i>
+            <span>Kirim Semua Hari Ini</span>
+            <span id="runNowSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+          </button>
+
+          <button id="clearBtn" class="btn-delete">
+            <i class="bi bi-trash3"></i>
+            <span>Hapus Semua</span>
+          </button>
+
+          <button id="resetAuthBtn" class="btn-reset">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Reset Login WA</span>
+          </button>
+
+          <button id="btnLogout" class="btn-logout">
+            <span>Keluar</span>
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== SCRIPT ============== -->
+  <script>
+    (function(){
+      // Base endpoints (configured earlier)
+      const API_BASE = "http://127.0.0.1:5000";
+      const RESET_BASE = "http://127.0.0.1:3000";
+
+      // Tiny selectors
+      const $ = (s, ctx=document) => ctx.querySelector(s);
+      const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+
+      // Simple HTML escape
+      const escapeHtml = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+      // Normalize Indonesian WA number to 62...
+      function normalizePhone(v){
+        v = (v||'').toString().trim();
+        if(!v) return '';
+        if(v.startsWith('0')) return '62' + v.slice(1);
+        if(!v.startsWith('62')) return '62' + v;
+        return v;
+      }
+
+      async function fetchJSON(url, opts){
+        const res = await fetch(url, opts);
+        const txt = await res.text();
+        try { return { ok: res.ok, status: res.status, data: txt ? JSON.parse(txt) : null }; }
+        catch(e){ return { ok: res.ok, status: res.status, data: txt }; }
+      }
+
+      /* State & refs */
+      window.allReminders = [];
+      const statusList = [
+        { label: "Semua", value: "" },
+        { label: "Expired", value: "Expired" },
+        { label: "H (today)", value: "H (today)" },
+        { label: "H-1", value: "H-1" },
+        { label: "H-2", value: "H-2" },
+        { label: "H-3 or more", value: "H-3 or more" }
+      ];
+      let activeStatus = "";
+
+      const reminderForm = $("#reminderForm");
+      const submitBtn = $("#submitBtn");
+      const submitSpinner = $("#submitSpinner");
+      const submitText = $("#submitText");
+      const tableLoading = $("#tableLoading");
+      const reminderTableBody = $("#reminderTable tbody");
+      const emptyTableMessage = $("#emptyTableMessage");
+      const statusPills = $("#statusPills");
+      const btnRefreshTop = $("#btnRefreshTop");
+      const idFlagBtn = $("#idFlagBtn");
+      const phoneInput = $("#phoneInput");
+      const runNowBtn = $("#runNowBtn");
+      const runNowSpinner = $("#runNowSpinner");
+      const clearBtn = $("#clearBtn");
+      const resetAuthBtn = $("#resetAuthBtn");
+      const btnLogout = $("#btnLogout");
+
+      // Tiny helper: toast using Swal
+      function showToast(title, icon='success', t=1400){ Swal.fire({ toast:true, position:'top-end', icon, title, showConfirmButton:false, timer:t }); }
+
+      /* Render status pills */
+      function pillClass(status){
+        switch(status){
+          case "Expired": return 'status-pill-secondary';
+          case "H (today)": return 'status-pill-danger';
+          case "H-1": return 'status-pill-warning';
+          case "H-2": return 'status-pill-secondary';
+          case "H-3 or more": return 'status-pill-success';
+          default: return '';
+        }
+      }
+
+      function renderStatusPills(){
+        statusPills.innerHTML = '';
+        statusList.forEach(s=>{
+          const btn = document.createElement('button');
+          btn.type='button';
+          btn.className = 'status-pill ' + pillClass(s.value) + (s.value===activeStatus ? ' active' : '');
+          btn.textContent = s.label;
+          btn.dataset.status = s.value;
+          btn.addEventListener('click', ()=>{
+            activeStatus = (activeStatus === s.value) ? '' : s.value;
+            $$('.status-pill').forEach(p=>p.classList.remove('active'));
+            const target = document.querySelector(`.status-pill[data-status="${activeStatus}"]`);
+            if(target) target.classList.add('active');
+            else document.querySelector('.status-pill[data-status=""]').classList.add('active');
+            renderTable();
+          });
+          statusPills.appendChild(btn);
+        });
+        // default active 'Semua'
+        const first = document.querySelector('.status-pill[data-status=""]');
+        if(first) first.classList.add('active');
+      }
+
+      /* Load reminders from backend */
+      async function loadReminders(){
+        try{
+          tableLoading.classList.remove('d-none');
+          reminderTableBody.style.opacity = .5;
+          const res = await fetchJSON(`${API_BASE}/list?format=json`);
+          if(res.ok && Array.isArray(res.data)) window.allReminders = res.data;
+          else window.allReminders = [];
+          renderTable();
+        }catch(err){
+          console.error(err);
+          Swal.fire("⚠️ Error", "Terjadi kesalahan saat memuat data: " + (err.message||err), "error");
+        }finally{
+          tableLoading.classList.add('d-none');
+          reminderTableBody.style.opacity = 1;
+        }
+      }
+
+      /* Render table rows */
+      function badgeClass(status){
+        switch(status){
+          case "H (today)": return 'badge-danger';
+          case "H-1": return 'badge-warning';
+          case "H-3 or more": return 'badge-success';
+          case "Expired": return 'badge-secondary';
+          default: return 'badge-secondary';
+        }
+      }
+
+      function renderTable(){
+        reminderTableBody.innerHTML = '';
+        const list = (window.allReminders || []).filter(r=>{
+          if(!activeStatus) return true;
+          return r.status === activeStatus;
+        });
+
+        if(list.length === 0){
+          emptyTableMessage.classList.remove('d-none');
+        } else {
+          emptyTableMessage.classList.add('d-none');
+        }
+
+        list.forEach(r=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${escapeHtml(r.name||'')}</td>
+            <td>${escapeHtml(r.vehicle_number||'')}</td>
+            <td>${escapeHtml(r.no_uji||'-')}</td>
+            <td>${escapeHtml(r.jenis_kendaraan||'-')}</td>
+            <td>${escapeHtml(r.test_date||'')}</td>
+            <td>${escapeHtml(r.phone||'-')}</td>
+            <td><span class="badge-status ${badgeClass(r.status)}">${escapeHtml(r.status||'-')}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-success send-one" data-id="${r.id}" title="Kirim Pesan">
+                  <i class="bi bi-send-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger delete-one" data-id="${r.id}" title="Hapus">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          reminderTableBody.appendChild(tr);
+
+          tr.querySelector('.send-one').addEventListener('click', ()=> sendOne(r.id));
+          tr.querySelector('.delete-one').addEventListener('click', ()=> deleteOne(r.id));
+        });
+      }
+
+      /* Validation helper */
+      function validateEl(el){
+        if(!el) return true;
+        const v = (el.value||'').toString().trim();
+        
+        // Special handling for phone input
+        if(el.name==='phone'){
+          const phoneFeedback = document.getElementById('phoneFeedback');
+          if(el.required && !v){
+            el.classList.add('is-invalid');
+            el.classList.remove('is-valid');
+            if(phoneFeedback) phoneFeedback.textContent = 'Nomor WhatsApp harus diisi';
+            return false;
+          }
+          if(v && !/^[0-9]{9,13}$/.test(v)){
+            el.classList.add('is-invalid');
+            el.classList.remove('is-valid');
+            if(phoneFeedback) phoneFeedback.textContent = 'Format nomor WhatsApp tidak valid (contoh: 81234567890)';
+            return false;
+          }
+          el.classList.remove('is-invalid');
+          el.classList.add('is-valid');
+          return true;
+        }
+        
+        // Standard validation for other fields
+        if(el.required && !v){ el.classList.add('is-invalid'); el.classList.remove('is-valid'); return false; }
+        el.classList.remove('is-invalid'); el.classList.add('is-valid'); return true;
+      }
+
+      /* Add reminder (submit) */
+      reminderForm && reminderForm.addEventListener('submit', async function(e){
+        e.preventDefault();
+        const required = Array.from(reminderForm.querySelectorAll('input[required], select[required]'));
+        let ok = true;
+        required.forEach(i=>{ if(!validateEl(i)) ok = false; });
+        if(!validateEl(phoneInput)) ok = false;
+        if(!ok){ Swal.fire('Periksa form', 'Semua field wajib diisi dengan benar!', 'warning'); return; }
+
+        const fd = new FormData(reminderForm);
+        const payload = {};
+        fd.forEach((v,k)=> { if(k!=='nik') payload[k] = (k==='phone') ? normalizePhone(v) : v; });
+
+        try{
+          submitBtn.disabled=true;
+          submitSpinner.classList.remove('d-none');
+          submitText.textContent = 'Menyimpan...';
+          const res = await fetchJSON(`${API_BASE}/add`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+          if(res.ok){
+            showToast('Reminder berhasil ditambahkan!', 'success');
+            reminderForm.reset();
+            $$('.form-control').forEach(i=>i.classList.remove('is-valid','is-invalid'));
+            await loadReminders();
+          }else{
+            Swal.fire("⚠️ Gagal", "Tidak bisa menambahkan reminder.", "error");
+            console.warn('add failed', res);
+          }
+        }catch(err){
+          Swal.fire("⚠️ Error", "Terjadi kesalahan: " + (err.message||err), "error");
+        }finally{
+          submitBtn.disabled=false;
+          submitSpinner.classList.add('d-none');
+          submitText.textContent = 'Simpan Reminder';
+        }
+      });
+
+      /* Send one */
+      async function sendOne(id){
+        const c = await Swal.fire({ title:'Kirim reminder?', text:'Kirim reminder ini sekarang?', icon:'question', showCancelButton:true, confirmButtonText:'Ya, kirim', cancelButtonText:'Batal' });
+        if(!c.isConfirmed) return;
+        try{
+          $$('.send-one').forEach(b=>b.disabled=true);
+          const res = await fetchJSON(`${API_BASE}/send_one/${id}`, { method:'POST' });
+          if(res.ok){ showToast('Terkirim!', 'success'); await loadReminders(); }
+          else { Swal.fire("⚠️ Gagal", "Gagal mengirim reminder!", "error"); console.warn('send_one failed', res); }
+        }catch(err){
+          Swal.fire("⚠️ Error", "Gagal mengirim reminder: " + (err.message||err), "error");
+        }finally{ $$('.send-one').forEach(b=>b.disabled=false); }
+      }
+
+      /* Delete one */
+      async function deleteOne(id){
+        const c = await Swal.fire({ title:'Hapus reminder?', text:'Data ini tidak bisa dikembalikan.', icon:'warning', showCancelButton:true, confirmButtonText:'Ya, hapus!', cancelButtonText:'Batal' });
+        if(!c.isConfirmed) return;
+        try{
+          const res = await fetchJSON(`${API_BASE}/delete/${id}`, { method:'DELETE' });
+          if(res.ok){ showToast('🗑️ Terhapus', 'success'); await loadReminders(); }
+          else { Swal.fire("⚠️ Gagal", "Tidak bisa menghapus reminder.", "error"); console.warn('delete failed', res); }
+        }catch(err){
+          Swal.fire("⚠️ Error", "Gagal menghapus reminder: " + (err.message||err), "error");
+        }
+      }
+
+      /* Run now (send all today) */
+      async function runNow(){
+        const c = await Swal.fire({ title:'Kirim semua reminder hari ini?', text:'Aksi ini akan mengirim semua pengingat yang jatuh tempo hari ini.', icon:'question', showCancelButton:true, confirmButtonText:'Ya, kirim sekarang', cancelButtonText:'Batal' });
+        if(!c.isConfirmed) return;
+        try{
+          runNowBtn.disabled=true;
+          runNowSpinner.classList.remove('d-none');
+          const res = await fetchJSON(`${API_BASE}/run_now`, { method:'POST' });
+          if(res.ok){ showToast('▶️ Diproses', 'info'); await loadReminders(); }
+          else { Swal.fire("⚠️ Gagal", "Gagal memproses run_now.", "error"); console.warn('run_now failed', res); }
+        }catch(err){
+          Swal.fire("⚠️ Error", "Gagal saat memproses: " + (err.message||err), "error");
+        }finally{ runNowBtn.disabled=false; runNowSpinner.classList.add('d-none'); }
+      }
+
+      /* Clear all */
+      async function clearAll(){
+        const c = await Swal.fire({ title:'Hapus semua reminder?', text:'Semua data akan hilang permanen.', icon:'warning', showCancelButton:true, confirmButtonText:'Ya, hapus semua', cancelButtonText:'Batal' });
+        if(!c.isConfirmed) return;
+        try{
+          const res = await fetchJSON(`${API_BASE}/clear`, { method:'DELETE' });
+          if(res.ok){ showToast('🗑️ Terhapus', 'success'); await loadReminders(); }
+          else { Swal.fire("⚠️ Gagal", "Tidak bisa menghapus reminder.", "error"); console.warn('clear failed', res); }
+        }catch(err){
+          Swal.fire("⚠️ Error", "Gagal saat menghapus semua: " + (err.message||err), "error");
+        }
+      }
+
+      /* Reset auth (WA) */
+      async function resetAuth(){
+        const result = await Swal.fire({
+          title: '⚠️ Reset Login WhatsApp?',
+          html: `
+            <div style="text-align: left; padding: 10px;">
+              <p><strong>Tindakan ini akan:</strong></p>
+              <ul style="margin-left: 20px;">
+                <li>Menghapus sesi login WhatsApp yang aktif</li>
+                <li>Memerlukan scan QR code baru</li>
+                <li>Bot akan disconnect sementara</li>
+              </ul>
+              <p style="margin-top: 15px; color: #f59e0b;">
+                <i class="bi bi-exclamation-triangle-fill"></i> 
+                Pastikan Anda siap untuk scan QR code baru!
+              </p>
+            </div>
+          `,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#f59e0b',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: '<i class="bi bi-arrow-clockwise me-2"></i>Ya, Reset Sekarang',
+          cancelButtonText: 'Batal',
+          reverseButtons: true
+        });
+
+        if(!result.isConfirmed) return;
+
+        Swal.fire({
+          title: 'Mereset Login WhatsApp...',
+          text: 'Menghapus sesi dan mempersiapkan QR baru',
+          allowOutsideClick: false,
+          showConfirmButton: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        try{
+          resetAuthBtn.disabled = true;
+          
+          // Hit Python backend yang akan forward ke Node.js
+          const response = await fetch(`${API_BASE}/reset-auth`, { method: 'POST' });
+          const data = await response.json();
+
+          if (data.status === 'ok') {
+            await Swal.fire({
+              icon: 'success',
+              title: 'Reset Berhasil!',
+              text: 'Anda akan diarahkan ke halaman login untuk scan QR baru',
+              timer: 2000,
+              showConfirmButton: false
+            });
+
+            // Redirect ke login page
+            window.location.href = `${RESET_BASE}/login.html`;
+          } else {
+            throw new Error(data.message || 'Gagal reset auth');
+          }
+        }catch(err){
+          console.error('Reset WA error:', err);
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal Reset Login',
+            text: err.message || 'Terjadi kesalahan saat mereset login WhatsApp',
+            confirmButtonText: 'OK'
+          });
+        }finally{
+          resetAuthBtn.disabled = false;
+        }
+      }
+
+      /* Logout */
+      function logout(){
+        Swal.fire({ title:'Keluar?', text:'Anda akan keluar dari Dashboard', icon:'warning', showCancelButton:true, confirmButtonText:'Ya, Keluar', cancelButtonText:'Batal' })
+        .then(result => { if(result.isConfirmed){ Swal.fire({ icon:'success', title:'Berhasil Keluar', showConfirmButton:false, timer:1200 }); setTimeout(()=>{ window.location.href = "http://127.0.0.1:5000/"; },1300); } });
+      }
+
+      /* Misc UI wiring */
+      idFlagBtn && idFlagBtn.addEventListener('click', ()=> { if(phoneInput) phoneInput.value = normalizePhone(phoneInput.value); });
+      btnRefreshTop && btnRefreshTop.addEventListener('click', async ()=> {
+        activeStatus = ''; $$('.status-pill').forEach(p=>p.classList.remove('active'));
+        const def = document.querySelector('.status-pill[data-status=""]'); if(def) def.classList.add('active');
+        showToast('Data sudah di-refresh', 'success', 1200);
+        await loadReminders();
+      });
+
+      runNowBtn && runNowBtn.addEventListener('click', runNow);
+      clearBtn && clearBtn.addEventListener('click', clearAll);
+      resetAuthBtn && resetAuthBtn.addEventListener('click', resetAuth);
+      btnLogout && btnLogout.addEventListener('click', logout);
+
+      $$('.form-control[required]').forEach(i=>{
+        i.addEventListener('blur', ()=> validateEl(i));
+        i.addEventListener('input', ()=> { if(i.classList.contains('is-invalid')) validateEl(i); });
+      });
+
+      /* Init */
+      function init(){ renderStatusPills(); loadReminders(); }
+      init();
+
+      // Expose for debug
+      window.loadReminders = loadReminders;
+      window.sendOne = sendOne;
+      window.deleteOne = deleteOne;
+
+    })();
+  </script>
+</body>
+</html>
